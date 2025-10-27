@@ -1,0 +1,46 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dictapi_app
+    ports:
+      - "8000:80"
+    volumes:
+      - ./storage:/var/www/html/storage
+      - ./bootstrap/cache:/var/www/html/bootstrap/cache
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - DB_CONNECTION=pgsql
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=dictapi
+      - DB_USERNAME=dictapi
+      - DB_PASSWORD=dictapi_password
+      - API_KEY=your-static-api-key-here
+      - L5_SWAGGER_CONST_HOST=http://localhost:8000
+    depends_on:
+      - postgres
+    networks:
+      - dictapi_network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: dictapi_postgres
+    environment:
+      - POSTGRES_DB=dictapi
+      - POSTGRES_USER=dictapi
+      - POSTGRES_PASSWORD=dictapi_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dictapi_network
+
+networks:
+  dictapi_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+
